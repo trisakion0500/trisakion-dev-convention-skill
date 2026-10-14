@@ -6,9 +6,9 @@
 ## 요약
 
 - 한 줄 설명: 개발 컨벤션(SP·동시성·보안) 문서를 실행 시점마다 직접 읽어 코드를 판정하는 검증 서브에이전트 세트.
-- 핵심 구성: 검증 서브에이전트 6개(SP 컨벤션 / 테이블 DDL 컨벤션 / 테이블 잠금순서 / 레이스 컨디션 / 배치 라이프사이클 / 보안) + diff 기반 추천 라우터 1개 + 아키텍처 스냅샷 생성 에이전트 1개(diff 판정이 아니라 현재 코드 구조를 md/SVG로 스냅샷) + husky pre-commit 크리덴셜 스캔(LLM 미사용, 커밋마다 강제 실행).
+- 핵심 구성: 검증 서브에이전트 6개(SP 컨벤션 / 테이블 DDL 컨벤션 / 테이블 잠금순서 / 레이스 컨디션 / 배치 라이프사이클 / 보안) + diff 기반 추천 라우터 1개 + 아키텍처 스냅샷 생성 에이전트 1개(diff 판정이 아니라 현재 코드 구조를 md/SVG로 스냅샷) + 장애 주입 테스트 에이전트 1개(실제 오류를 일으켜 회귀 테스트로 추가, 백엔드/저장소 종류 무관) + husky pre-commit 크리덴셜 스캔(LLM 미사용, 커밋마다 강제 실행).
 - 실전 검증: [GM Platform](https://github.com/trisakion0500/gm-platform)·[Coupon Platform](https://github.com/trisakion0500/coupon_platform)에 적용 중이며, GM Platform에서 SUPER_ADMIN 권한 우회 Function을 포함한 여러 건의 실제 컨벤션 위반을 발견·수정했다.
-- 상태: 서브에이전트 8개·크리덴셜 스캐너 모두 완성 단계 (자세한 상태는 [서브에이전트](#서브에이전트) 표 참고).
+- 상태: 서브에이전트 9개·크리덴셜 스캐너 모두 완성 단계 (자세한 상태는 [서브에이전트](#서브에이전트) 표 참고).
 
 ## 목차
 
@@ -143,6 +143,8 @@ rm -rf "$tdcs_dir"
 
 ## 서브에이전트
 
+<img src="docs/svg/agent_categories.svg" width="1000" alt="9개 서브에이전트와 pre-commit 스캐너를 역할로 4분류한 개요 — 검증 에이전트 6개(SKILL.md 직접 참조·diff 위반 판정), 라우터 1개(위 6개 중 추천만, 실행은 사용자 확인), 생성형 에이전트 2개(SKILL.md 미참조·명시적 요청시만 산출물 생성), 비-LLM 스캐너 1개(커밋마다 강제 실행)">
+
 | 서브에이전트 | 상태 | 검증 기준 | 커맨드 |
 |---|---|---|---|
 | `trisakion-sp-convention-validator` | ✅ 완성 | SKILL.md 4장 (SP/Function 컨벤션) | `/trisakion-spv` |
@@ -153,15 +155,16 @@ rm -rf "$tdcs_dir"
 | `trisakion-security-audit-agent` | ✅ 완성 | SKILL.md 14.1/14.2/14.3/14.4절 (S2S HMAC 인증·SQLi·비밀번호 저장·XSS/CSRF/httpOnly 쿠키) | `/trisakion-sec` |
 | `trisakion-agent-router` | ✅ 완성 | 자체 판정 기준 없음 — diff 내용을 보고 위 여섯 에이전트 중 필요한 것만 추천·오케스트레이션 | `/trisakion-route` |
 | `trisakion-architecture-snapshot-generator` | ✅ 완성 | 판정 기준 없음 — 현재 코드 구조를 IR(JSON)로 추출해 개요+경계별 md/SVG 스냅샷 생성 | `/trisakion-arch` |
+| `trisakion-fault-injection-test` | ✅ 완성 | 판정 기준 없음 — 실제 오류 상황(요청 오류·동시성 경합·의존 서비스 장애·시간 초과 후 커밋·강제종료·다중 인스턴스)을 일으켜 기존 테스트 파일에 회귀 테스트로 추가. 백엔드/저장소 종류 무관 | `/trisakion-fault` |
 
 > [!NOTE]
-> 각 에이전트 파일 frontmatter의 `model` 값(haiku/sonnet)은 내가 쓰면서 정한 기본값이다 — 텍스트/구조 대조 위주(table-convention-validator·table-lock-order-auditor·batch-lifecycle-auditor·agent-router)는 haiku, 코드 동작을 실제로 추론해야 하는 쪽(sp-convention-validator·race-condition-checker·security-audit-agent)은 sonnet으로 나눠뒀다. 계정/플랜이나 비용·품질 우선순위가 다르면 `.claude/agents/`에 복사한 뒤 이 값을 그대로 필요에 따라 수정하면 된다. `trisakion-architecture-snapshot-generator`의 `maxTurns: 40`도 마찬가지로 내가 쓰던 코드베이스 기준 기본값일 뿐이다 — 바운디드 컨텍스트(경계)가 많은 프로젝트에서 중간에 턴이 끊기면 복사본에서 이 값을 올려 쓰면 된다.
+> 각 에이전트 파일 frontmatter의 `model` 값(haiku/sonnet/inherit)은 내가 쓰면서 정한 기본값이다 — 텍스트/구조 대조 위주(table-convention-validator·table-lock-order-auditor·batch-lifecycle-auditor·agent-router)는 haiku, 코드 동작을 실제로 추론해야 하는 쪽(sp-convention-validator·race-condition-checker·security-audit-agent)은 sonnet으로 나눠뒀다. `trisakion-architecture-snapshot-generator`와 `trisakion-fault-injection-test`는 diff 위반 판정이 아니라 "타이밍 실패/테스트 실수/서버 결함을 구분"하거나 "현재 코드 구조를 추론"하는 더 깊은 판단이 핵심이라 `inherit`(세션의 현재 모델을 그대로 씀)로 뒀다. 계정/플랜이나 비용·품질 우선순위가 다르면 `.claude/agents/`에 복사한 뒤 이 값을 그대로 필요에 따라 수정하면 된다. `trisakion-architecture-snapshot-generator`의 `maxTurns: 40`도 마찬가지로 내가 쓰던 코드베이스 기준 기본값일 뿐이다 — 바운디드 컨텍스트(경계)가 많은 프로젝트에서 중간에 턴이 끊기면 복사본에서 이 값을 올려 쓰면 된다.
 
 <img src="docs/svg/router_flow.svg" width="700" alt="Agent Router가 diff 범위를 결정하고 1차 후보 필터링, 2차 정밀 판단을 거쳐 후보를 제시한 뒤, 사용자가 선택하면 선택된 에이전트만 순차 호출하는 흐름도. 후보 0개이거나 사용자가 취소하면 선택 UI 없이 종료된다">
 
 ## 커밋 전 크리덴셜 스캔 (pre-commit hook)
 
-위 여덟 개 서브에이전트와 성격이 다르다 — LLM이 아니라 **husky pre-commit 훅으로 커밋마다 강제 실행되는 순수 Node 스크립트**(`scripts/pre-commit-privacy-scan.js`)로, 토큰 소모 없이 항상 돌고, 그래서 Claude Code 전용이 아니다. `.gitignore`의 `.env`·`.mcp.json` 누락, `.env.example`·`.mcp.json.sample`의 실값, API 키·DB 커넥션 스트링·private key 등 크리덴셜 리터럴, 공인 IP를 스캔해 위반 시 커밋을 막는다. 기준은 SKILL.md 15장.
+위 아홉 개 서브에이전트와 성격이 다르다 — LLM이 아니라 **husky pre-commit 훅으로 커밋마다 강제 실행되는 순수 Node 스크립트**(`scripts/pre-commit-privacy-scan.js`)로, 토큰 소모 없이 항상 돌고, 그래서 Claude Code 전용이 아니다. `.gitignore`의 `.env`·`.mcp.json` 누락, `.env.example`·`.mcp.json.sample`의 실값, API 키·DB 커넥션 스트링·private key 등 크리덴셜 리터럴, 공인 IP를 스캔해 위반 시 커밋을 막는다. 기준은 SKILL.md 15장.
 
 설치 명령어와 `.husky/pre-commit` 내용은 순수 터미널 커맨드라 Claude Code 없이 Cursor, Codex, 그냥 에디터+터미널 조합에서도 그대로 따라 하면 동일하게 적용된다. 아래는 빈 프로젝트 기준 전체 단계다.
 

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 500" font-family="sans-serif">
+<title>에이전트 분류 — 검증 / 라우터 / 생성형 / 비-LLM 스캐너</title>
+<desc>9개 서브에이전트와 pre-commit 스캐너를 역할로 4분류한 개요. (1) 검증 에이전트 6개(sp-convention-validator, table-convention-validator, table-lock-order-auditor, race-condition-checker, batch-lifecycle-auditor, security-audit-agent)는 SKILL.md를 직접 참조해 diff 위반을 판정한다. (2) agent-router 1개는 위 6개 중 추천만 하고 실행은 사용자 확인을 거친다. (3) 생성형 에이전트 2개(architecture-snapshot-generator, fault-injection-test)는 SKILL.md를 참조하지 않고 사용자가 명시적으로 요청할 때만 산출물(아키텍처 스냅샷, 장애 주입 테스트)을 생성한다. (4) pre-commit-privacy-scan.js는 LLM이 아닌 순수 Node 스크립트로 커밋마다 강제 실행된다.</desc>
+<rect x="0" y="0" width="1400" height="500" fill="#FFFFFF"/>
+
+<!-- 1. 검증 에이전트 -->
+<text x="20" y="40" font-size="14" font-weight="600" fill="#085041">검증 에이전트 (6개) — SKILL.md 직접 참조 · diff 위반 판정</text>
+
+<rect x="20" y="56" width="200" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="32" y="80" font-size="14" font-weight="500" fill="#085041">sp-convention-validator</text>
+<text x="32" y="98" font-size="12" fill="#085041">SP/Function 컨벤션 (4장)</text>
+
+<rect x="240" y="56" width="200" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="252" y="80" font-size="13" font-weight="500" fill="#085041">table-convention-validator</text>
+<text x="252" y="98" font-size="12" fill="#085041">테이블 DDL 컨벤션 (16장)</text>
+
+<rect x="460" y="56" width="200" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="472" y="80" font-size="14" font-weight="500" fill="#085041">table-lock-order-auditor</text>
+<text x="472" y="98" font-size="12" fill="#085041">테이블 잠금순서 (4.7)</text>
+
+<rect x="680" y="56" width="200" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="692" y="80" font-size="14" font-weight="500" fill="#085041">race-condition-checker</text>
+<text x="692" y="98" font-size="12" fill="#085041">동시성·멱등성·상태전이 (5/6.1)</text>
+
+<rect x="900" y="56" width="200" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="912" y="80" font-size="14" font-weight="500" fill="#085041">batch-lifecycle-auditor</text>
+<text x="912" y="98" font-size="12" fill="#085041">배치 라이프사이클 (5.1-5.3/7.4)</text>
+
+<rect x="1120" y="56" width="200" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="1132" y="80" font-size="14" font-weight="500" fill="#085041">security-audit-agent</text>
+<text x="1132" y="98" font-size="12" fill="#085041">보안 4관점 (14장)</text>
+
+<!-- 2. 라우터 -->
+<text x="20" y="152" font-size="14" font-weight="600" fill="#123E6E">라우터 (1개) — 위 6개 중 추천만, 실행은 사용자 확인</text>
+
+<rect x="20" y="168" width="200" height="56" rx="8" fill="#E3EEFC" stroke="#1D5FA8"/>
+<text x="32" y="192" font-size="14" font-weight="500" fill="#123E6E">agent-router</text>
+<text x="32" y="210" font-size="12" fill="#123E6E">diff 보고 후보 추천·오케스트레이션</text>
+
+<!-- 3. 생성형 에이전트 -->
+<text x="20" y="264" font-size="14" font-weight="600" fill="#7A430C">생성형 에이전트 (2개) — SKILL.md 미참조 · 명시적 요청시만 생성</text>
+
+<rect x="20" y="280" width="260" height="56" rx="8" fill="#FCE8D5" stroke="#B5651D"/>
+<text x="32" y="302" font-size="11" font-weight="500" fill="#7A430C">architecture-snapshot-generator</text>
+<text x="32" y="322" font-size="12" fill="#7A430C">현재 구조 스냅샷 생성 (md/SVG)</text>
+
+<rect x="300" y="280" width="260" height="56" rx="8" fill="#FCE8D5" stroke="#B5651D"/>
+<text x="312" y="302" font-size="13" font-weight="500" fill="#7A430C">fault-injection-test</text>
+<text x="312" y="322" font-size="12" fill="#7A430C">실제 오류 주입 → 회귀 테스트 추가</text>
+
+<!-- 4. 비-LLM 스캐너 -->
+<text x="20" y="376" font-size="14" font-weight="600" fill="#3C3489">비-LLM 스캐너 (1개) — 커밋마다 강제 실행, 토큰 미사용</text>
+
+<rect x="20" y="392" width="260" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="32" y="414" font-size="14" font-weight="500" fill="#3C3489">pre-commit-privacy-scan.js</text>
+<text x="32" y="432" font-size="12" fill="#3C3489">크리덴셜 스캔 (15장) · 순수 Node</text>
+
+<!-- 범례 -->
+<rect x="20" y="468" width="16" height="16" rx="3" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="44" y="480" font-size="12" fill="#444441">검증 에이전트</text>
+
+<rect x="180" y="468" width="16" height="16" rx="3" fill="#E3EEFC" stroke="#1D5FA8"/>
+<text x="204" y="480" font-size="12" fill="#444441">라우터</text>
+
+<rect x="300" y="468" width="16" height="16" rx="3" fill="#FCE8D5" stroke="#B5651D"/>
+<text x="324" y="480" font-size="12" fill="#444441">생성형 에이전트</text>
+
+<rect x="460" y="468" width="16" height="16" rx="3" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="484" y="480" font-size="12" fill="#444441">비-LLM 스캐너</text>
+</svg>

@@ -7,7 +7,7 @@
 
 - 한 줄 설명: 개발 컨벤션(SP·동시성·보안) 문서를 실행 시점마다 직접 읽어 코드를 판정하는 검증 서브에이전트 세트.
 - 핵심 구성: 검증 서브에이전트 6개(SP 컨벤션 / 테이블 DDL 컨벤션 / 테이블 잠금순서 / 레이스 컨디션 / 배치 라이프사이클 / 보안) + diff 기반 추천 라우터 1개 + 아키텍처 스냅샷 생성 에이전트 1개(diff 판정이 아니라 현재 코드 구조를 md/SVG로 스냅샷) + 장애 주입 테스트 에이전트 1개(실제 오류를 일으켜 회귀 테스트로 추가, 백엔드/저장소 종류 무관) + husky pre-commit 크리덴셜 스캔(LLM 미사용, 커밋마다 강제 실행).
-- 실전 검증: [GM Platform](https://github.com/trisakion0500/gm-platform)·[Coupon Platform](https://github.com/trisakion0500/coupon_platform)에 적용 중이며, GM Platform에서 SUPER_ADMIN 권한 우회 Function을 포함한 여러 건의 실제 컨벤션 위반을 발견·수정했다.
+- 실전 검증: [GM Platform](https://github.com/trisakion0500/gm_platform)·[Coupon Platform](https://github.com/trisakion0500/coupon_platform)에 적용 중이며, GM Platform에서 SUPER_ADMIN 권한 우회 Function을 포함한 여러 건의 실제 컨벤션 위반을 발견·수정했다.
 - 상태: 서브에이전트 9개·크리덴셜 스캐너 모두 완성 단계 (자세한 상태는 [서브에이전트](#서브에이전트) 표 참고).
 
 ## 목차
@@ -281,7 +281,7 @@ rm -rf "$tdcs_dir"
 
 ## 적용 중인 프로젝트
 
-- [GM Platform](https://github.com/trisakion0500/gm-platform) — MCP/RAG 기반 GM 툴 플랫폼
+- [GM Platform](https://github.com/trisakion0500/gm_platform) — MCP/RAG 기반 GM 툴 플랫폼
 - [Coupon Platform](https://github.com/trisakion0500/coupon_platform) — SP-only 쿠폰 발급 플랫폼
 
 ## 한계 및 개선 과제

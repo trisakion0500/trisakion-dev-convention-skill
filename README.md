@@ -41,7 +41,8 @@ SUPER_ADMIN 권한 우회 Function들이 앱이 전달한 role_code를 재검증
 - Git/커밋 규칙, 테스트 태도
 - SP/Function 작성 규약 — 네이밍, 권한체크, 결과반환, 본문흐름, TOCTOU 재검증,
   전역 테이블 잠금순서를 통한 데드락 방지
-- 동시성 · 멱등성 · 상태전이 3관점 레이스 컨디션 점검
+- 동시성 · 멱등성 · 상태전이 3관점 레이스 컨디션 점검, 메모리 연관 데이터 묶음 교체,
+  읽기 DB(마스터/슬레이브) 선택과 트랜잭션 격리 수준 정책, 데드락 발생 후 점검 절차
 - 로그 DB 물리 분리, 애플리케이션 로깅 원칙
 - 코드 모듈화, TypeScript 에러 처리(ERROR_MAP + BusinessException), 의존성 버전 관리
 - 보안 — S2S HMAC 인증, SQL Injection 방지, 비밀번호 저장, XSS/CSRF/httpOnly 쿠키,
@@ -150,7 +151,7 @@ rm -rf "$tdcs_dir"
 | `trisakion-sp-convention-validator` | ✅ 완성 | SKILL.md 4장 (SP/Function 컨벤션) | `/trisakion-spv` |
 | `trisakion-table-convention-validator` | ✅ 완성 | SKILL.md 16장 (테이블 DDL 컨벤션 — 네이밍/타입·PK/인덱스/FK·코멘트/포맷) | `/trisakion-tcv` |
 | `trisakion-table-lock-order-auditor` | ✅ 완성 | 프로젝트별 `TABLE_LOCK_ORDER.md` 대비 SP 실제 락 순서 일치 여부 (SKILL.md 4.7) | `/trisakion-lock` |
-| `trisakion-race-condition-checker` | ✅ 완성 | SKILL.md 5장 본문/6.1절 (동시성·멱등성·상태전이 3관점) | `/trisakion-race` |
+| `trisakion-race-condition-checker` | ✅ 완성 | SKILL.md 5장 본문/5.4/6.1절 (동시성·멱등성·상태전이 3관점 + 메모리 묶음 교체) | `/trisakion-race` |
 | `trisakion-batch-lifecycle-auditor` | ✅ 완성 | SKILL.md 5.1/5.2/5.3/7.4절 (배치 인스턴스 중복실행·정상종료 훅·시스템 행위자 sentinel·로그 파일명 인스턴스 suffix) | `/trisakion-batch` |
 | `trisakion-security-audit-agent` | ✅ 완성 | SKILL.md 14.1/14.2/14.3/14.4절 (S2S HMAC 인증·SQLi·비밀번호 저장·XSS/CSRF/httpOnly 쿠키) | `/trisakion-sec` |
 | `trisakion-agent-router` | ✅ 완성 | 자체 판정 기준 없음 — diff 내용을 보고 위 여섯 에이전트 중 필요한 것만 추천·오케스트레이션 | `/trisakion-route` |
@@ -290,6 +291,7 @@ rm -rf "$tdcs_dir"
 - **SP/Function 컨벤션은 MySQL 특화** — RESULT 반환 규약(4.4)이 `SIGNAL`, `GET DIAGNOSTICS`, `DECLARE EXIT HANDLER FOR SQLEXCEPTION` 등 MySQL 문법을 전제로 한다. PostgreSQL 등 다른 DBMS나 Python/Go 등 SQL 이외 언어로의 일반화는 다루지 않는다.
 - **멱등성 검증의 명시적 한계** — 멱등 판단 키가 하나의 요청을 유일하게 식별하지 못하는 경우(같은 키로 정당하게 여러 번 호출될 수 있는 경우), 레이스 컨디션 체커는 재시도와 정당한 반복을 구분할 수 없어 위반으로 판정하지 않고 스킵한다(SKILL.md 6.1).
 - **크리덴셜 스캔은 히스토리를 보지 않음** — pre-commit 훅은 워킹트리/스테이징만 검사한다. 과거 커밋에 이미 노출된 시크릿은 이 훅으로 잡히지 않고 키 로테이션과 히스토리 재작성이 별도로 필요하다(SKILL.md 15.3/15.4).
+- **읽기 위치/격리 수준(5.5)은 자동 검증 대상 아님** — 프로젝트의 실제 DB 구성(읽기 DB 분리 여부)과 격리 수준은 코드만으로 판단할 수 없어, 검증 에이전트가 아니라 작성 시 참고하는 규칙으로만 SKILL.md에 남아 있다.
 
 ## 라이선스
 

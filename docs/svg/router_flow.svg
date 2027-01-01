@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 610" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 610" width="870" height="915" font-family="sans-serif">
 <title>Agent Router 흐름 — diff 기반 후보 추천과 사용자 확인</title>
 <desc>trisakion-agent-router의 실행 흐름. diff 범위를 결정한 뒤 경로/키워드 기반으로 1차 후보를 넓게 잡고, diff 내용을 대조해 2차로 오탐을 제거한다. 후보가 0개면 선택 UI 없이 안내만 하고 종료한다. 후보가 있으면 AskUserQuestion으로 제시하고, 사용자가 선택하거나 취소한다. 사용자가 하나 이상 선택한 경우에만 선택된 에이전트를 Agent 도구로 순차 호출한다.</desc>
 <rect x="0" y="0" width="580" height="610" fill="#FFFFFF"/>

@@ -61,7 +61,7 @@ SUPER_ADMIN 권한 우회 Function들이 앱이 전달한 role_code를 재검증
 - **어떻게 해결했는가** — 단일 출처 원칙. 에이전트 파일에는 규칙 문구를 절대 복제하지 않고 "무엇을(어느 절을) 검증할지"만 남긴다. 실행될 때마다 `Glob`/`Read`로 SKILL.md 해당 절을 직접 읽어 그 원문을 판정 기준으로 삼는다.
 - **결과** — GM Platform 실전 적용에서 SUPER_ADMIN 권한 우회 Function(앱이 전달한 role_code를 재검증 없이 신뢰)을 포함해 여러 건을 발견·수정했다.
 
-<img src="docs/svg/single_source_structure.svg" width="1000" alt="SKILL.md를 중심으로 6개 검증 서브에이전트와 agent-router가 실행 시점마다 Glob/Read로 원문을 직접 읽고, pre-commit-privacy-scan.js는 별도 경로로 15장 기준을 코드에 구현해 실행 시점에 재참조하지 않는 단일 출처 구조 다이어그램">
+<a href="docs/svg/single_source_structure.svg?raw=true"><img src="docs/svg/single_source_structure.svg" width="860" alt="SKILL.md를 중심으로 6개 검증 서브에이전트와 agent-router가 실행 시점마다 Glob/Read로 원문을 직접 읽고, pre-commit-privacy-scan.js는 별도 경로로 15장 기준을 코드에 구현해 실행 시점에 재참조하지 않는 단일 출처 구조 다이어그램"></a>
 
 ```
 $ /trisakion-spv
@@ -163,7 +163,7 @@ npx skills add trisakion0500/trisakion-dev-convention-skill --skill trisakion-sp
 
 ## 서브에이전트
 
-<img src="docs/svg/agent_categories.svg" width="1000" alt="10개 서브에이전트와 pre-commit 스캐너를 역할로 4분류한 개요 — 검증 에이전트 6개 + Spring Boot 프로젝트에만 선택적으로 쓰는 검증 에이전트 1개(모두 SKILL.md 직접 참조·diff 위반 판정), 라우터 1개(위 에이전트 중 추천만, 실행은 사용자 확인), 생성형 에이전트 2개(SKILL.md 미참조·명시적 요청시만 산출물 생성), 비-LLM 스캐너 1개(커밋마다 강제 실행)">
+<a href="docs/svg/agent_categories.svg?raw=true"><img src="docs/svg/agent_categories.svg" width="860" alt="10개 서브에이전트와 pre-commit 스캐너를 역할로 4분류한 개요 — 검증 에이전트 6개 + Spring Boot 프로젝트에만 선택적으로 쓰는 검증 에이전트 1개(모두 SKILL.md 직접 참조·diff 위반 판정), 라우터 1개(위 에이전트 중 추천만, 실행은 사용자 확인), 생성형 에이전트 2개(SKILL.md 미참조·명시적 요청시만 산출물 생성), 비-LLM 스캐너 1개(커밋마다 강제 실행)"></a>
 
 | 서브에이전트 | 상태 | 검증 기준 | 커맨드 |
 |---|---|---|---|
@@ -181,7 +181,7 @@ npx skills add trisakion0500/trisakion-dev-convention-skill --skill trisakion-sp
 > [!NOTE]
 > 각 에이전트 파일 frontmatter의 `model` 값(haiku/sonnet/inherit)은 내가 쓰면서 정한 기본값이다 — 텍스트/구조 대조 위주(table-convention-validator·table-lock-order-auditor·batch-lifecycle-auditor·agent-router)는 haiku, 코드 동작을 실제로 추론해야 하는 쪽(sp-convention-validator·race-condition-checker·security-audit-agent·spring-convention-validator)은 sonnet으로 나눠뒀다. `trisakion-architecture-snapshot-generator`와 `trisakion-fault-injection-test`는 diff 위반 판정이 아니라 "타이밍 실패/테스트 실수/서버 결함을 구분"하거나 "현재 코드 구조를 추론"하는 더 깊은 판단이 핵심이라 `inherit`(세션의 현재 모델을 그대로 씀)로 뒀다. 계정/플랜이나 비용·품질 우선순위가 다르면 `.claude/agents/`에 복사한 뒤 이 값을 그대로 필요에 따라 수정하면 된다. `trisakion-architecture-snapshot-generator`의 `maxTurns: 40`도 마찬가지로 내가 쓰던 코드베이스 기준 기본값일 뿐이다 — 바운디드 컨텍스트(경계)가 많은 프로젝트에서 중간에 턴이 끊기면 복사본에서 이 값을 올려 쓰면 된다.
 
-<img src="docs/svg/router_flow.svg" width="700" alt="Agent Router가 diff 범위를 결정하고 1차 후보 필터링, 2차 정밀 판단을 거쳐 후보를 제시한 뒤, 사용자가 선택하면 선택된 에이전트만 순차 호출하는 흐름도. 후보 0개이거나 사용자가 취소하면 선택 UI 없이 종료된다">
+<a href="docs/svg/router_flow.svg?raw=true"><img src="docs/svg/router_flow.svg" width="700" alt="Agent Router가 diff 범위를 결정하고 1차 후보 필터링, 2차 정밀 판단을 거쳐 후보를 제시한 뒤, 사용자가 선택하면 선택된 에이전트만 순차 호출하는 흐름도. 후보 0개이거나 사용자가 취소하면 선택 UI 없이 종료된다"></a>
 
 ## 커밋 전 크리덴셜 스캔 (pre-commit hook)
 

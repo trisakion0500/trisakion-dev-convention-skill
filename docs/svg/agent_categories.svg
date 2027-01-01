@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 500" font-family="sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" font-family="sans-serif">
 <title>에이전트 분류 — 검증 / 라우터 / 생성형 / 비-LLM 스캐너</title>
-<desc>9개 서브에이전트와 pre-commit 스캐너를 역할로 4분류한 개요. (1) 검증 에이전트 6개(sp-convention-validator, table-convention-validator, table-lock-order-auditor, race-condition-checker, batch-lifecycle-auditor, security-audit-agent)는 SKILL.md를 직접 참조해 diff 위반을 판정한다. (2) agent-router 1개는 위 6개 중 추천만 하고 실행은 사용자 확인을 거친다. (3) 생성형 에이전트 2개(architecture-snapshot-generator, fault-injection-test)는 SKILL.md를 참조하지 않고 사용자가 명시적으로 요청할 때만 산출물(아키텍처 스냅샷, 장애 주입 테스트)을 생성한다. (4) pre-commit-privacy-scan.js는 LLM이 아닌 순수 Node 스크립트로 커밋마다 강제 실행된다.</desc>
-<rect x="0" y="0" width="1400" height="500" fill="#FFFFFF"/>
+<desc>10개 서브에이전트(그중 1개는 Spring Boot 프로젝트에만 선택적으로 복사)와 pre-commit 스캐너를 역할로 4분류한 개요. (1) 검증 에이전트 6개(sp-convention-validator, table-convention-validator, table-lock-order-auditor, race-condition-checker, batch-lifecycle-auditor, security-audit-agent)는 SKILL.md를 직접 참조해 diff 위반을 판정하고, 선택적으로 spring-convention-validator(Spring Boot 전용 SKILL.md 참조)가 더해질 수 있다. (2) agent-router 1개는 위 에이전트 중 추천만 하고 실행은 사용자 확인을 거친다. (3) 생성형 에이전트 2개(architecture-snapshot-generator, fault-injection-test)는 SKILL.md를 참조하지 않고 사용자가 명시적으로 요청할 때만 산출물(아키텍처 스냅샷, 장애 주입 테스트)을 생성한다. (4) pre-commit-privacy-scan.js는 LLM이 아닌 순수 Node 스크립트로 커밋마다 강제 실행된다.</desc>
+<rect x="0" y="0" width="1600" height="500" fill="#FFFFFF"/>
 
 <!-- 1. 검증 에이전트 -->
-<text x="20" y="40" font-size="14" font-weight="600" fill="#085041">검증 에이전트 (6개) — SKILL.md 직접 참조 · diff 위반 판정</text>
+<text x="20" y="40" font-size="14" font-weight="600" fill="#085041">검증 에이전트 (6개 + 선택적 Spring 전용 1개) — SKILL.md 직접 참조 · diff 위반 판정</text>
 
 <rect x="20" y="56" width="200" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
 <text x="32" y="80" font-size="14" font-weight="500" fill="#085041">sp-convention-validator</text>
@@ -30,8 +30,12 @@
 <text x="1132" y="80" font-size="14" font-weight="500" fill="#085041">security-audit-agent</text>
 <text x="1132" y="98" font-size="12" fill="#085041">보안 4관점 (14장)</text>
 
+<rect x="1340" y="56" width="220" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-dasharray="4 3"/>
+<text x="1352" y="80" font-size="13" font-weight="500" fill="#085041">spring-convention-validator</text>
+<text x="1352" y="98" font-size="12" fill="#085041">Spring 전용 (선택적 설치)</text>
+
 <!-- 2. 라우터 -->
-<text x="20" y="152" font-size="14" font-weight="600" fill="#123E6E">라우터 (1개) — 위 6개 중 추천만, 실행은 사용자 확인</text>
+<text x="20" y="152" font-size="14" font-weight="600" fill="#123E6E">라우터 (1개) — 위 검증 에이전트 중 추천만, 실행은 사용자 확인</text>
 
 <rect x="20" y="168" width="200" height="56" rx="8" fill="#E3EEFC" stroke="#1D5FA8"/>
 <text x="32" y="192" font-size="14" font-weight="500" fill="#123E6E">agent-router</text>

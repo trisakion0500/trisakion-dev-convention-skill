@@ -6,9 +6,9 @@
 ## 요약
 
 - 한 줄 설명: 개발 컨벤션(SP·동시성·보안) 문서를 실행 시점마다 직접 읽어 코드를 판정하는 검증 서브에이전트 세트.
-- 핵심 구성: 검증 서브에이전트 6개(SP 컨벤션 / 테이블 DDL 컨벤션 / 테이블 잠금순서 / 레이스 컨디션 / 배치 라이프사이클 / 보안) + diff 기반 추천 라우터 1개 + 아키텍처 스냅샷 생성 에이전트 1개(diff 판정이 아니라 현재 코드 구조를 md/SVG로 스냅샷) + 장애 주입 테스트 에이전트 1개(실제 오류를 일으켜 회귀 테스트로 추가, 백엔드/저장소 종류 무관) + husky pre-commit 크리덴셜 스캔(LLM 미사용, 커밋마다 강제 실행).
+- 핵심 구성: 검증 서브에이전트 6개(SP 컨벤션 / 테이블 DDL 컨벤션 / 테이블 잠금순서 / 레이스 컨디션 / 배치 라이프사이클 / 보안) + Spring Boot 프로젝트에만 선택적으로 더하는 검증 서브에이전트 1개(Java/Spring 전용 컨벤션) + diff 기반 추천 라우터 1개 + 아키텍처 스냅샷 생성 에이전트 1개(diff 판정이 아니라 현재 코드 구조를 md/SVG로 스냅샷) + 장애 주입 테스트 에이전트 1개(실제 오류를 일으켜 회귀 테스트로 추가, 백엔드/저장소 종류 무관) + husky pre-commit 크리덴셜 스캔(LLM 미사용, 커밋마다 강제 실행).
 - 실전 검증: [GM Platform](https://github.com/trisakion0500/gm_platform)·[Coupon Platform](https://github.com/trisakion0500/coupon_platform)에 적용 중이며, GM Platform에서 SUPER_ADMIN 권한 우회 Function을 포함한 여러 건의 실제 컨벤션 위반을 발견·수정했다.
-- 상태: 서브에이전트 9개·크리덴셜 스캐너 모두 완성 단계 (자세한 상태는 [서브에이전트](#서브에이전트) 표 참고).
+- 상태: 서브에이전트 9개(+ Spring Boot 프로젝트에만 선택적으로 쓰는 1개)·크리덴셜 스캐너 모두 완성 단계 (자세한 상태는 [서브에이전트](#서브에이전트) 표 참고).
 
 ## 목차
 
@@ -154,9 +154,15 @@ Spring Boot 프로젝트라면 위 기본 스킬과 함께 아래 보조 스킬�
 npx skills add trisakion0500/trisakion-dev-convention-skill --skill trisakion-spring-convention-skill --agent claude-code
 ```
 
+> 위 [설치](#설치) 절 맨 위의 `agents/*.md`·`commands/*.md` 전체 복사 명령을 그대로 쓰면
+> `trisakion-spring-convention-validator.md`·`commands/trisakion-spring.md`도 함께 복사된다 —
+> Spring Boot를 쓰지 않는 프로젝트에 있어도 동작에 지장은 없다(`.java`/`build.gradle`/`pom.xml`
+> 변경이 없으면 라우터가 애초에 후보로 올리지 않는다). 다만 꼭 빼고 싶다면 이 두 파일만
+> 제외하고 복사해도 된다 — Spring 전용이라 Spring Boot 프로젝트에만 의미가 있다.
+
 ## 서브에이전트
 
-<img src="docs/svg/agent_categories.svg" width="1000" alt="9개 서브에이전트와 pre-commit 스캐너를 역할로 4분류한 개요 — 검증 에이전트 6개(SKILL.md 직접 참조·diff 위반 판정), 라우터 1개(위 6개 중 추천만, 실행은 사용자 확인), 생성형 에이전트 2개(SKILL.md 미참조·명시적 요청시만 산출물 생성), 비-LLM 스캐너 1개(커밋마다 강제 실행)">
+<img src="docs/svg/agent_categories.svg" width="1000" alt="10개 서브에이전트와 pre-commit 스캐너를 역할로 4분류한 개요 — 검증 에이전트 6개 + Spring Boot 프로젝트에만 선택적으로 쓰는 검증 에이전트 1개(모두 SKILL.md 직접 참조·diff 위반 판정), 라우터 1개(위 에이전트 중 추천만, 실행은 사용자 확인), 생성형 에이전트 2개(SKILL.md 미참조·명시적 요청시만 산출물 생성), 비-LLM 스캐너 1개(커밋마다 강제 실행)">
 
 | 서브에이전트 | 상태 | 검증 기준 | 커맨드 |
 |---|---|---|---|
@@ -166,18 +172,19 @@ npx skills add trisakion0500/trisakion-dev-convention-skill --skill trisakion-sp
 | `trisakion-race-condition-checker` | ✅ 완성 | SKILL.md 5장 본문/5.4/6.1절 (동시성·멱등성·상태전이 3관점 + 메모리 묶음 교체) | `/trisakion-race` |
 | `trisakion-batch-lifecycle-auditor` | ✅ 완성 | SKILL.md 5.1/5.2/5.3/7.4절 (배치 인스턴스 중복실행·정상종료 훅·시스템 행위자 sentinel·로그 파일명 인스턴스 suffix) | `/trisakion-batch` |
 | `trisakion-security-audit-agent` | ✅ 완성 | SKILL.md 14.1/14.2/14.3/14.4절 (S2S HMAC 인증·SQLi·비밀번호 저장·XSS/CSRF/httpOnly 쿠키) | `/trisakion-sec` |
-| `trisakion-agent-router` | ✅ 완성 | 자체 판정 기준 없음 — diff 내용을 보고 위 여섯 에이전트 중 필요한 것만 추천·오케스트레이션 | `/trisakion-route` |
+| `trisakion-spring-convention-validator` | ✅ 완성 | Spring 전용 SKILL.md 0~3/5~7장 (패키지 구조·타입·enum 변환·SQL·DB 차이·트랜잭션·REST·로그) — **Spring Boot 프로젝트에만 선택적으로 복사** | `/trisakion-spring` |
+| `trisakion-agent-router` | ✅ 완성 | 자체 판정 기준 없음 — diff 내용을 보고 위 에이전트(여섯 핵심 + 설치돼 있으면 Spring 전용 1개) 중 필요한 것만 추천·오케스트레이션 | `/trisakion-route` |
 | `trisakion-architecture-snapshot-generator` | ✅ 완성 | 판정 기준 없음 — 현재 코드 구조를 IR(JSON)로 추출해 개요+경계별 md/SVG 스냅샷 생성 | `/trisakion-arch` |
 | `trisakion-fault-injection-test` | ✅ 완성 | 판정 기준 없음 — 실제 오류 상황(요청 오류·동시성 경합·의존 서비스 장애·시간 초과 후 커밋·강제종료·다중 인스턴스)을 일으켜 기존 테스트 파일에 회귀 테스트로 추가. 백엔드/저장소 종류 무관 | `/trisakion-fault` |
 
 > [!NOTE]
-> 각 에이전트 파일 frontmatter의 `model` 값(haiku/sonnet/inherit)은 내가 쓰면서 정한 기본값이다 — 텍스트/구조 대조 위주(table-convention-validator·table-lock-order-auditor·batch-lifecycle-auditor·agent-router)는 haiku, 코드 동작을 실제로 추론해야 하는 쪽(sp-convention-validator·race-condition-checker·security-audit-agent)은 sonnet으로 나눠뒀다. `trisakion-architecture-snapshot-generator`와 `trisakion-fault-injection-test`는 diff 위반 판정이 아니라 "타이밍 실패/테스트 실수/서버 결함을 구분"하거나 "현재 코드 구조를 추론"하는 더 깊은 판단이 핵심이라 `inherit`(세션의 현재 모델을 그대로 씀)로 뒀다. 계정/플랜이나 비용·품질 우선순위가 다르면 `.claude/agents/`에 복사한 뒤 이 값을 그대로 필요에 따라 수정하면 된다. `trisakion-architecture-snapshot-generator`의 `maxTurns: 40`도 마찬가지로 내가 쓰던 코드베이스 기준 기본값일 뿐이다 — 바운디드 컨텍스트(경계)가 많은 프로젝트에서 중간에 턴이 끊기면 복사본에서 이 값을 올려 쓰면 된다.
+> 각 에이전트 파일 frontmatter의 `model` 값(haiku/sonnet/inherit)은 내가 쓰면서 정한 기본값이다 — 텍스트/구조 대조 위주(table-convention-validator·table-lock-order-auditor·batch-lifecycle-auditor·agent-router)는 haiku, 코드 동작을 실제로 추론해야 하는 쪽(sp-convention-validator·race-condition-checker·security-audit-agent·spring-convention-validator)은 sonnet으로 나눠뒀다. `trisakion-architecture-snapshot-generator`와 `trisakion-fault-injection-test`는 diff 위반 판정이 아니라 "타이밍 실패/테스트 실수/서버 결함을 구분"하거나 "현재 코드 구조를 추론"하는 더 깊은 판단이 핵심이라 `inherit`(세션의 현재 모델을 그대로 씀)로 뒀다. 계정/플랜이나 비용·품질 우선순위가 다르면 `.claude/agents/`에 복사한 뒤 이 값을 그대로 필요에 따라 수정하면 된다. `trisakion-architecture-snapshot-generator`의 `maxTurns: 40`도 마찬가지로 내가 쓰던 코드베이스 기준 기본값일 뿐이다 — 바운디드 컨텍스트(경계)가 많은 프로젝트에서 중간에 턴이 끊기면 복사본에서 이 값을 올려 쓰면 된다.
 
 <img src="docs/svg/router_flow.svg" width="700" alt="Agent Router가 diff 범위를 결정하고 1차 후보 필터링, 2차 정밀 판단을 거쳐 후보를 제시한 뒤, 사용자가 선택하면 선택된 에이전트만 순차 호출하는 흐름도. 후보 0개이거나 사용자가 취소하면 선택 UI 없이 종료된다">
 
 ## 커밋 전 크리덴셜 스캔 (pre-commit hook)
 
-위 아홉 개 서브에이전트와 성격이 다르다 — LLM이 아니라 **husky pre-commit 훅으로 커밋마다 강제 실행되는 순수 Node 스크립트**(`scripts/pre-commit-privacy-scan.js`)로, 토큰 소모 없이 항상 돌고, 그래서 Claude Code 전용이 아니다. `.gitignore`의 `.env`·`.mcp.json` 누락, `.env.example`·`.mcp.json.sample`의 실값, API 키·DB 커넥션 스트링·private key 등 크리덴셜 리터럴, 공인 IP를 스캔해 위반 시 커밋을 막는다. 기준은 SKILL.md 15장.
+위 아홉 개 서브에이전트(+ Spring Boot 프로젝트에만 선택적인 1개)와 성격이 다르다 — LLM이 아니라 **husky pre-commit 훅으로 커밋마다 강제 실행되는 순수 Node 스크립트**(`scripts/pre-commit-privacy-scan.js`)로, 토큰 소모 없이 항상 돌고, 그래서 Claude Code 전용이 아니다. `.gitignore`의 `.env`·`.mcp.json` 누락, `.env.example`·`.mcp.json.sample`의 실값, API 키·DB 커넥션 스트링·private key 등 크리덴셜 리터럴, 공인 IP를 스캔해 위반 시 커밋을 막는다. 기준은 SKILL.md 15장.
 
 설치 명령어와 `.husky/pre-commit` 내용은 순수 터미널 커맨드라 Claude Code 없이 Cursor, Codex, 그냥 에디터+터미널 조합에서도 그대로 따라 하면 동일하게 적용된다. 아래는 빈 프로젝트 기준 전체 단계다.
 
@@ -259,7 +266,7 @@ rm test-secret.txt
 
 ## 설계 원칙
 
-위 여섯 개 검증 서브에이전트는 아래 원칙을 동일하게 따른다.
+위 여섯 개 검증 서브에이전트와, 설치돼 있다면 Spring 전용 검증 서브에이전트(`trisakion-spring-convention-validator`)도 아래 원칙을 동일하게 따른다.
 
 - **단일 출처 원칙** — SKILL.md 규칙 문구를 에이전트 파일에 복제하지 않고,
   실행 시점마다 Glob/Read로 해당 절을 직접 읽어 판단 기준으로 삼음
@@ -299,7 +306,7 @@ rm -rf "$tdcs_dir"
 
 ## 한계 및 개선 과제
 
-- **CI 자동 실행 미지원** — 6개 검증 서브에이전트는 모두 슬래시 커맨드로 수동 호출해야 한다(저장소에 `.github/workflows` 자체가 없음). PR 파이프라인에 연결된 자동 실행은 아직 없다. 매 커밋마다 자동으로 도는 건 pre-commit 크리덴셜 스캐너뿐이다.
+- **CI 자동 실행 미지원** — 6개 검증 서브에이전트(+ Spring Boot 프로젝트에만 선택적인 1개)는 모두 슬래시 커맨드로 수동 호출해야 한다(저장소에 `.github/workflows` 자체가 없음). PR 파이프라인에 연결된 자동 실행은 아직 없다. 매 커밋마다 자동으로 도는 건 pre-commit 크리덴셜 스캐너뿐이다.
 - **SP/Function 컨벤션은 MySQL 특화** — RESULT 반환 규약(4.4)이 `SIGNAL`, `GET DIAGNOSTICS`, `DECLARE EXIT HANDLER FOR SQLEXCEPTION` 등 MySQL 문법을 전제로 한다. PostgreSQL 등 다른 DBMS나 Python/Go 등 SQL 이외 언어로의 일반화는 다루지 않는다.
 - **멱등성 검증의 명시적 한계** — 멱등 판단 키가 하나의 요청을 유일하게 식별하지 못하는 경우(같은 키로 정당하게 여러 번 호출될 수 있는 경우), 레이스 컨디션 체커는 재시도와 정당한 반복을 구분할 수 없어 위반으로 판정하지 않고 스킵한다(SKILL.md 6.1).
 - **크리덴셜 스캔은 히스토리를 보지 않음** — pre-commit 훅은 워킹트리/스테이징만 검사한다. 과거 커밋에 이미 노출된 시크릿은 이 훅으로 잡히지 않고 키 로테이션과 히스토리 재작성이 별도로 필요하다(SKILL.md 15.3/15.4).

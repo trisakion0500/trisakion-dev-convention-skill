@@ -47,6 +47,10 @@ SUPER_ADMIN 권한 우회 Function들이 앱이 전달한 role_code를 재검증
 - 코드 모듈화, TypeScript 에러 처리(ERROR_MAP + BusinessException), 의존성 버전 관리
 - 보안 — S2S HMAC 인증, SQL Injection 방지, 비밀번호 저장, XSS/CSRF/httpOnly 쿠키,
   외부 diff/PR 프롬프트 인젝션 방지
+- Spring Boot 전용 보조 스킬(`trisakion-spring-convention-skill`) — 패키지 구조·호출 방향,
+  record 기반 타입, SQL/DB(PostgreSQL·MySQL) 차이, 트랜잭션 경계와 `@Transactional` 주의사항,
+  REST 컨벤션, 로깅(MDC) 등 Java/Spring에만 해당하는 규칙. 동시 요청 처리·재시도 안전성·보안 등
+  언어 무관 공통 규칙은 복제하지 않고 위 기본 스킬을 그대로 참조한다.
 
 ## 기술적 도전과 해결
 
@@ -140,6 +144,14 @@ cp "$tdcs_dir"/commands/*.md .claude/commands/
 cp "$tdcs_dir"/.claude/hooks/*.mjs .claude/hooks/
 cp "$tdcs_dir"/.claude/scripts/arch/* .claude/scripts/arch/
 rm -rf "$tdcs_dir"
+```
+
+Spring Boot 프로젝트라면 위 기본 스킬과 함께 아래 보조 스킬도 설치한다 — Java/Spring에만
+해당하는 규칙만 담겨 있고, 동시 요청 처리·재시도 안전성·보안 등 공통 규칙은 기본 스킬을
+참조하므로 기본 스킬 없이 이것만 설치하면 참조가 끊어진다.
+
+```bash
+npx skills add trisakion0500/trisakion-dev-convention-skill --skill trisakion-spring-convention-skill --agent claude-code
 ```
 
 ## 서브에이전트

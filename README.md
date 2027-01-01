@@ -156,8 +156,9 @@ npx skills add trisakion0500/trisakion-dev-convention-skill --skill trisakion-sp
 
 > 위 [설치](#설치) 절 맨 위의 `agents/*.md`·`commands/*.md` 전체 복사 명령을 그대로 쓰면
 > `trisakion-spring-convention-validator.md`·`commands/trisakion-spring.md`도 함께 복사된다 —
-> Spring Boot를 쓰지 않는 프로젝트에 있어도 동작에 지장은 없다(`.java`/`build.gradle`/`pom.xml`
-> 변경이 없으면 라우터가 애초에 후보로 올리지 않는다). 다만 꼭 빼고 싶다면 이 두 파일만
+> Spring Boot를 쓰지 않는 프로젝트에 있어도 동작에 지장은 없다(`.java`/MyBatis 매퍼 XML/
+> `application.yml`·`application.properties` 변경이 없으면 라우터가 애초에 후보로 올리지
+> 않는다). 다만 꼭 빼고 싶다면 이 두 파일만
 > 제외하고 복사해도 된다 — Spring 전용이라 Spring Boot 프로젝트에만 의미가 있다.
 
 ## 서브에이전트
@@ -172,7 +173,7 @@ npx skills add trisakion0500/trisakion-dev-convention-skill --skill trisakion-sp
 | `trisakion-race-condition-checker` | ✅ 완성 | SKILL.md 5장 본문/5.4/6.1절 (동시성·멱등성·상태전이 3관점 + 메모리 묶음 교체) | `/trisakion-race` |
 | `trisakion-batch-lifecycle-auditor` | ✅ 완성 | SKILL.md 5.1/5.2/5.3/7.4절 (배치 인스턴스 중복실행·정상종료 훅·시스템 행위자 sentinel·로그 파일명 인스턴스 suffix) | `/trisakion-batch` |
 | `trisakion-security-audit-agent` | ✅ 완성 | SKILL.md 14.1/14.2/14.3/14.4절 (S2S HMAC 인증·SQLi·비밀번호 저장·XSS/CSRF/httpOnly 쿠키) | `/trisakion-sec` |
-| `trisakion-spring-convention-validator` | ✅ 완성 | Spring 전용 SKILL.md 0~3/5~7장 (패키지 구조·타입·enum 변환·SQL·DB 차이·트랜잭션·REST·로그) — **Spring Boot 프로젝트에만 선택적으로 복사** | `/trisakion-spring` |
+| `trisakion-spring-convention-validator` | ✅ 완성 | Spring 전용 SKILL.md 0~7장 (패키지 구조·타입·enum 변환·SQL·DB 차이·트랜잭션·REST·로그) — **Spring Boot 프로젝트에만 선택적으로 복사** | `/trisakion-spring` |
 | `trisakion-agent-router` | ✅ 완성 | 자체 판정 기준 없음 — diff 내용을 보고 위 에이전트(여섯 핵심 + 설치돼 있으면 Spring 전용 1개) 중 필요한 것만 추천·오케스트레이션 | `/trisakion-route` |
 | `trisakion-architecture-snapshot-generator` | ✅ 완성 | 판정 기준 없음 — 현재 코드 구조를 IR(JSON)로 추출해 개요+경계별 md/SVG 스냅샷 생성 | `/trisakion-arch` |
 | `trisakion-fault-injection-test` | ✅ 완성 | 판정 기준 없음 — 실제 오류 상황(요청 오류·동시성 경합·의존 서비스 장애·시간 초과 후 커밋·강제종료·다중 인스턴스)을 일으켜 기존 테스트 파일에 회귀 테스트로 추가. 백엔드/저장소 종류 무관 | `/trisakion-fault` |

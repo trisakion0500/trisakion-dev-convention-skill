@@ -35,7 +35,7 @@
 <text x="1352" y="98" font-size="12" fill="#085041">Spring 전용 (선택적 설치)</text>
 
 <!-- 2. 라우터 -->
-<text x="20" y="152" font-size="14" font-weight="600" fill="#123E6E">라우터 (1개) — 위 6개 중 추천만, 실행은 사용자 확인</text>
+<text x="20" y="152" font-size="14" font-weight="600" fill="#123E6E">라우터 (1개) — 위 검증 에이전트 중 추천만, 실행은 사용자 확인</text>
 
 <rect x="20" y="168" width="200" height="56" rx="8" fill="#E3EEFC" stroke="#1D5FA8"/>
 <text x="32" y="192" font-size="14" font-weight="500" fill="#123E6E">agent-router</text>

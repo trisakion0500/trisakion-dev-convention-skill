@@ -35,9 +35,8 @@ Spring Boot를 쓰는 프로젝트라면 어디든 동일하게 적용되는 Jav
 
       public static ProjectStatus fromCode(int code) {
           for (ProjectStatus status : values()) {
-              if (status.code == code) {
+              if (status.code == code)
                   return status;
-              }
           }
           throw new IllegalArgumentException("알 수 없는 code: " + code);
       }
